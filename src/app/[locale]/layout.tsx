@@ -12,12 +12,6 @@ import { ZustandProvider } from '@/providers/zustand-provider'
 import { UserProvider } from '@auth0/nextjs-auth0/client'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { PHProvider } from "./providers";
-import dynamic from "next/dynamic";
-
-const PostHogPageView = dynamic(() => import("./posthog-page-view"), {
-  ssr: false,
-});
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -40,31 +34,28 @@ export default function RootLayout({
       dir={locale === "ar" || locale == "fa" ? "rtl" : "ltr"}
       suppressHydrationWarning
     >
-      <PHProvider>
-        <body>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
+      <body>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <NextIntlClientProvider
+            locale={locale}
+            messages={messages as AbstractIntlMessages}
           >
-            <NextIntlClientProvider
-              locale={locale}
-              messages={messages as AbstractIntlMessages}
-            >
-              <ZustandProvider>
-                <UserProvider>
-                  <PostHogPageView />
-                  {children}
-                  <Analytics mode={"production"} />
-                  <SpeedInsights />
-                </UserProvider>
-              </ZustandProvider>
-            </NextIntlClientProvider>
-          </ThemeProvider>
-          <Toaster />
-        </body>
-      </PHProvider>
+            <ZustandProvider>
+              <UserProvider>
+                {children}
+                <Analytics mode={"production"} />
+                <SpeedInsights />
+              </UserProvider>
+            </ZustandProvider>
+          </NextIntlClientProvider>
+        </ThemeProvider>
+        <Toaster />
+      </body>
     </html>
   );
 }
